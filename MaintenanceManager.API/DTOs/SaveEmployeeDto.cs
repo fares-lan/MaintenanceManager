@@ -1,0 +1,20 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace MaintenanceManager.API.DTOs
+{
+    public class SaveEmployeeDto
+    {
+        [Required]
+        public string FirstName { get; set; } = string.Empty;
+
+        [Required]
+        public string LastName { get; set; } = string.Empty;
+
+        [Required]
+        [EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        [Required]
+        public string Department { get; set; } = string.Empty;
+    }
+}

@@ -1,4 +1,4 @@
-﻿using MaintenanceManager.API.Entities;
+using MaintenanceManager.API.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace MaintenanceManager.API.Data;

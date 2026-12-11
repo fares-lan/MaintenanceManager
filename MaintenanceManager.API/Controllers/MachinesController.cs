@@ -1,4 +1,5 @@
-﻿using MaintenanceManager.API.Entities;
+using MaintenanceManager.API.DTOs;
+using MaintenanceManager.API.Entities;
 using MaintenanceManager.API.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -37,8 +38,16 @@ namespace MaintenanceManager.API.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateMachine(Machine machine)
+        public async Task<IActionResult> CreateMachine(SaveMachineDto dto)
         {
+            var machine = new Machine
+            {
+                Name = dto.Name,
+                Location = dto.Location,
+                IsOperational = dto.IsOperational,
+                InstallationDate = dto.InstallationDate
+            };
+
             var createdMachine = await machineService.CreateMachineAsync(machine);
 
             return CreatedAtAction(
@@ -49,8 +58,16 @@ namespace MaintenanceManager.API.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateMachine(int id, Machine machine)
+        public async Task<IActionResult> UpdateMachine(int id, SaveMachineDto dto)
         {
+            var machine = new Machine
+            {
+                Name = dto.Name,
+                Location = dto.Location,
+                IsOperational = dto.IsOperational,
+                InstallationDate = dto.InstallationDate
+            };
+
             bool updated = await machineService.UpdateMachineAsync(id, machine);
 
             if (!updated)

@@ -1,4 +1,5 @@
-﻿using MaintenanceManager.API.Entities;
+using MaintenanceManager.API.DTOs;
+using MaintenanceManager.API.Entities;
 using MaintenanceManager.API.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -37,8 +38,16 @@ namespace MaintenanceManager.API.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateEmployee(Employee employee)
+        public async Task<IActionResult> CreateEmployee(SaveEmployeeDto dto)
         {
+            var employee = new Employee
+            {
+                FirstName = dto.FirstName,
+                LastName = dto.LastName,
+                Email = dto.Email,
+                Department = dto.Department
+            };
+
             var createdEmployee = await employeeService.CreateEmployeeAsync(employee);
 
             return CreatedAtAction(
@@ -49,8 +58,16 @@ namespace MaintenanceManager.API.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateEmployee(int id, Employee employee)
+        public async Task<IActionResult> UpdateEmployee(int id, SaveEmployeeDto dto)
         {
+            var employee = new Employee
+            {
+                FirstName = dto.FirstName,
+                LastName = dto.LastName,
+                Email = dto.Email,
+                Department = dto.Department
+            };
+
             bool updated = await employeeService.UpdateEmployeeAsync(id, employee);
 
             if (!updated)

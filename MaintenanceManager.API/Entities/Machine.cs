@@ -1,4 +1,6 @@
-﻿namespace MaintenanceManager.API.Entities
+﻿using System.Text.Json.Serialization;
+
+namespace MaintenanceManager.API.Entities
 {
     public class Machine
     {
@@ -7,8 +9,9 @@
         public string Location { get; set; } = string.Empty;
         public bool IsOperational { get; set; }
         public DateTime InstallationDate { get; set; }
-        public ICollection<MaintenanceTask> MaintenanceTasks { get; set; } = new List<MaintenanceTask>();
 
-
+        [JsonIgnore]
+        public ICollection<MaintenanceTask> MaintenanceTasks { get; set; }
+            = new List<MaintenanceTask>();
     }
 }

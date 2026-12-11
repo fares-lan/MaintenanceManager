@@ -4,14 +4,10 @@ namespace MaintenanceManager.API.Interfaces
 {
     public interface IMaintenanceTaskService
     {
-        ICollection<MaintenanceTask> GetAllMaintenanceTasks();
-
-        MaintenanceTask? GetMaintenanceTaskById(int id);
-
-        MaintenanceTask CreateMaintenanceTask(MaintenanceTask task);
-
-        bool UpdateMaintenanceTask(int id, MaintenanceTask task);
-
-        bool DeleteMaintenanceTask(int id);
+        Task<ICollection<MaintenanceTask>> GetAllMaintenanceTasksAsync();
+        Task<MaintenanceTask?> GetMaintenanceTaskByIdAsync(int id);
+        Task<MaintenanceTask> CreateMaintenanceTaskAsync(MaintenanceTask task);
+        Task<bool> UpdateMaintenanceTaskAsync(int id, MaintenanceTask task);
+        Task<bool> DeleteMaintenanceTaskAsync(int id);
     }
 }

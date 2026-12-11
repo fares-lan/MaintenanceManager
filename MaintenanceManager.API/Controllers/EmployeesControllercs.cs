@@ -9,21 +9,24 @@ namespace MaintenanceManager.API.Controllers
     public class EmployeesController : ControllerBase
     {
         private readonly IEmployeeService employeeService;
+
         public EmployeesController(IEmployeeService employeeService)
         {
             this.employeeService = employeeService;
         }
+
         [HttpGet]
-        public IActionResult GetAllEmployees()
+        public async Task<IActionResult> GetAllEmployees()
         {
-            var employees = employeeService.GetAllEmployees();
+            var employees = await employeeService.GetAllEmployeesAsync();
 
             return Ok(employees);
         }
+
         [HttpGet("{id}")]
-        public IActionResult GetEmployeeById(int id)
+        public async Task<IActionResult> GetEmployeeById(int id)
         {
-            var employee = employeeService.GetEmployeeById(id);
+            var employee = await employeeService.GetEmployeeByIdAsync(id);
 
             if (employee == null)
             {
@@ -32,10 +35,11 @@ namespace MaintenanceManager.API.Controllers
 
             return Ok(employee);
         }
+
         [HttpPost]
-        public IActionResult CreateEmployee(Employee employee)
+        public async Task<IActionResult> CreateEmployee(Employee employee)
         {
-            var createdEmployee = employeeService.CreateEmployee(employee);
+            var createdEmployee = await employeeService.CreateEmployeeAsync(employee);
 
             return CreatedAtAction(
                 nameof(GetEmployeeById),
@@ -43,24 +47,26 @@ namespace MaintenanceManager.API.Controllers
                 createdEmployee
             );
         }
-        [HttpPut("{id}")]
-        public IActionResult UpdateEmployee(int id, Employee employee)
-        {
-            bool updated = employeeService.UpdateEmployee(id, employee);
 
-            if (updated == false)
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateEmployee(int id, Employee employee)
+        {
+            bool updated = await employeeService.UpdateEmployeeAsync(id, employee);
+
+            if (!updated)
             {
                 return NotFound();
             }
 
             return NoContent();
         }
-        [HttpDelete("{id}")]
-        public IActionResult DeleteEmployee(int id)
-        {
-            bool deleted = employeeService.DeleteEmployee(id);
 
-            if (deleted == false)
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteEmployee(int id)
+        {
+            bool deleted = await employeeService.DeleteEmployeeAsync(id);
+
+            if (!deleted)
             {
                 return NotFound();
             }

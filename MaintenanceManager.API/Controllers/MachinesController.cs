@@ -16,16 +16,17 @@ namespace MaintenanceManager.API.Controllers
         }
 
         [HttpGet]
-        public IActionResult GetAllMachines()
+        public async Task<IActionResult> GetAllMachines()
         {
-            var machines = machineService.GetAllMachines();
+            var machines = await machineService.GetAllMachinesAsync();
+
             return Ok(machines);
         }
 
         [HttpGet("{id}")]
-        public IActionResult GetMachineById(int id)
+        public async Task<IActionResult> GetMachineById(int id)
         {
-            var machine = machineService.GetMachineById(id);
+            var machine = await machineService.GetMachineByIdAsync(id);
 
             if (machine == null)
             {
@@ -36,9 +37,9 @@ namespace MaintenanceManager.API.Controllers
         }
 
         [HttpPost]
-        public IActionResult CreateMachine(Machine machine)
+        public async Task<IActionResult> CreateMachine(Machine machine)
         {
-            var createdMachine = machineService.CreateMachine(machine);
+            var createdMachine = await machineService.CreateMachineAsync(machine);
 
             return CreatedAtAction(
                 nameof(GetMachineById),
@@ -48,11 +49,11 @@ namespace MaintenanceManager.API.Controllers
         }
 
         [HttpPut("{id}")]
-        public IActionResult UpdateMachine(int id, Machine machine)
+        public async Task<IActionResult> UpdateMachine(int id, Machine machine)
         {
-            bool updated = machineService.UpdateMachine(id, machine);
+            bool updated = await machineService.UpdateMachineAsync(id, machine);
 
-            if (updated == false)
+            if (!updated)
             {
                 return NotFound();
             }
@@ -61,11 +62,11 @@ namespace MaintenanceManager.API.Controllers
         }
 
         [HttpDelete("{id}")]
-        public IActionResult DeleteMachine(int id)
+        public async Task<IActionResult> DeleteMachine(int id)
         {
-            bool deleted = machineService.DeleteMachine(id);
+            bool deleted = await machineService.DeleteMachineAsync(id);
 
-            if (deleted == false)
+            if (!deleted)
             {
                 return NotFound();
             }

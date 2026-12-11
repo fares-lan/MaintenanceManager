@@ -4,14 +4,10 @@ namespace MaintenanceManager.API.Interfaces
 {
     public interface IMachineService
     {
-        ICollection<Machine> GetAllMachines();
-
-        Machine? GetMachineById(int id);
-
-        Machine CreateMachine(Machine machine);
-
-        bool UpdateMachine(int id, Machine machine);
-
-        bool DeleteMachine(int id);
+        Task<ICollection<Machine>> GetAllMachinesAsync();
+        Task<Machine?> GetMachineByIdAsync(int id);
+        Task<Machine> CreateMachineAsync(Machine machine);
+        Task<bool> UpdateMachineAsync(int id, Machine machine);
+        Task<bool> DeleteMachineAsync(int id);
     }
 }

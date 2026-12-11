@@ -1,41 +1,40 @@
-﻿using MaintenanceManager.API.Entities;
+﻿using MaintenanceManager.API.Data;
+using MaintenanceManager.API.Entities;
 using MaintenanceManager.API.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace MaintenanceManager.API.Services
 {
     public class MachineService : IMachineService
     {
-        private readonly ICollection<Machine> machines
-          = new List<Machine>();
-        private int index = 1;
+        private readonly MaintenanceDbContext context;
 
-        public ICollection<Machine> GetAllMachines()
+        public MachineService(MaintenanceDbContext context)
         {
-            return machines.ToList();
-
+            this.context = context;
         }
-        public Machine? GetMachineById(int id)
-        {
-            foreach (Machine machine in machines)
-            {
-                if (machine.Id == id)
-                {
-                    return machine;
-                }
-            }
 
-            return null;
-        }
-        public Machine CreateMachine(Machine machine)
+        public async Task<ICollection<Machine>> GetAllMachinesAsync()
         {
-            machine.Id = index++;
-            machines.Add(machine);
+            return await context.Set<Machine>().ToListAsync();
+        }
+
+        public async Task<Machine?> GetMachineByIdAsync(int id)
+        {
+            return await context.Set<Machine>().FindAsync(id);
+        }
+
+        public async Task<Machine> CreateMachineAsync(Machine machine)
+        {
+            context.Set<Machine>().Add(machine);
+            await context.SaveChangesAsync();
+
             return machine;
-
         }
-        public bool UpdateMachine(int id, Machine machine)
+
+        public async Task<bool> UpdateMachineAsync(int id, Machine machine)
         {
-            var existingMachine = GetMachineById(id);
+            var existingMachine = await GetMachineByIdAsync(id);
 
             if (existingMachine == null)
             {
@@ -47,19 +46,24 @@ namespace MaintenanceManager.API.Services
             existingMachine.IsOperational = machine.IsOperational;
             existingMachine.InstallationDate = machine.InstallationDate;
 
+            await context.SaveChangesAsync();
 
             return true;
         }
-        public bool DeleteMachine(int id)
-        {
-            var existingMachine = GetMachineById(id);
 
-            if (existingMachine == null)
+        public async Task<bool> DeleteMachineAsync(int id)
+        {
+            var machine = await GetMachineByIdAsync(id);
+
+            if (machine == null)
             {
                 return false;
             }
-            return machines.Remove(existingMachine);
 
+            context.Set<Machine>().Remove(machine);
+            await context.SaveChangesAsync();
+
+            return true;
         }
     }
 }

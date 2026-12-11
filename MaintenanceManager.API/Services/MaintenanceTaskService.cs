@@ -1,86 +1,85 @@
-﻿using MaintenanceManager.API.Entities;
+﻿using MaintenanceManager.API.Data;
+using MaintenanceManager.API.Entities;
 using MaintenanceManager.API.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace MaintenanceManager.API.Services
 {
     public class MaintenanceTaskService : IMaintenanceTaskService
     {
-        private readonly ICollection<MaintenanceTask> maintenanceTasks
-            = new List<MaintenanceTask>();
-
-        private int index = 1;
-
+        private readonly MaintenanceDbContext context;
         private readonly IMachineService machineService;
         private readonly IEmployeeService employeeService;
 
-        // Constructor
         public MaintenanceTaskService(
+            MaintenanceDbContext context,
             IMachineService machineService,
             IEmployeeService employeeService)
         {
+            this.context = context;
             this.machineService = machineService;
             this.employeeService = employeeService;
         }
 
-        public ICollection<MaintenanceTask> GetAllMaintenanceTasks()
+        public async Task<ICollection<MaintenanceTask>> GetAllMaintenanceTasksAsync()
         {
-            return maintenanceTasks.ToList();
+            return await context.Set<MaintenanceTask>()
+                .Include(task => task.Machine)
+                .Include(task => task.Employee)
+                .ToListAsync();
         }
 
-        public MaintenanceTask? GetMaintenanceTaskById(int id)
+        public async Task<MaintenanceTask?> GetMaintenanceTaskByIdAsync(int id)
         {
-            foreach (MaintenanceTask task in maintenanceTasks)
-            {
-                if (task.Id == id)
-                {
-                    return task;
-                }
-            }
-
-            return null;
+            return await context.Set<MaintenanceTask>()
+                .Include(task => task.Machine)
+                .Include(task => task.Employee)
+                .FirstOrDefaultAsync(task => task.Id == id);
         }
 
-        public MaintenanceTask CreateMaintenanceTask(MaintenanceTask task)
+        public async Task<MaintenanceTask> CreateMaintenanceTaskAsync(MaintenanceTask task)
         {
-            var machine = machineService.GetMachineById(task.MachineId);
-            var employee = employeeService.GetEmployeeById(task.EmployeeId);
+            var machine = await machineService.GetMachineByIdAsync(task.MachineId);
 
             if (machine == null)
             {
                 throw new ArgumentException("Machine not found");
             }
 
+            var employee = await employeeService.GetEmployeeByIdAsync(task.EmployeeId);
+
             if (employee == null)
             {
                 throw new ArgumentException("Employee not found");
             }
 
-            task.Id = index++;
             task.CreatedAt = DateTime.UtcNow;
             task.Machine = machine;
             task.Employee = employee;
 
-            maintenanceTasks.Add(task);
+            context.Set<MaintenanceTask>().Add(task);
+            await context.SaveChangesAsync();
 
             return task;
         }
 
-        public bool UpdateMaintenanceTask(int id, MaintenanceTask task)
+        public async Task<bool> UpdateMaintenanceTaskAsync(int id, MaintenanceTask task)
         {
-            var existingTask = GetMaintenanceTaskById(id);
+            var existingTask = await context.Set<MaintenanceTask>().FindAsync(id);
 
             if (existingTask == null)
             {
                 return false;
             }
 
-            var machine = machineService.GetMachineById(task.MachineId);
-            var employee = employeeService.GetEmployeeById(task.EmployeeId);
+            var machine = await machineService.GetMachineByIdAsync(task.MachineId);
 
             if (machine == null)
             {
                 return false;
             }
+
+            var employee = await employeeService.GetEmployeeByIdAsync(task.EmployeeId);
 
             if (employee == null)
             {
@@ -91,23 +90,27 @@ namespace MaintenanceManager.API.Services
             existingTask.EmployeeId = task.EmployeeId;
             existingTask.Description = task.Description;
             existingTask.IsCompleted = task.IsCompleted;
-
             existingTask.Machine = machine;
             existingTask.Employee = employee;
+
+            await context.SaveChangesAsync();
 
             return true;
         }
 
-        public bool DeleteMaintenanceTask(int id)
+        public async Task<bool> DeleteMaintenanceTaskAsync(int id)
         {
-            var existingTask = GetMaintenanceTaskById(id);
+            var existingTask = await context.Set<MaintenanceTask>().FindAsync(id);
 
             if (existingTask == null)
             {
                 return false;
             }
 
-            return maintenanceTasks.Remove(existingTask);
+            context.Set<MaintenanceTask>().Remove(existingTask);
+            await context.SaveChangesAsync();
+
+            return true;
         }
     }
 }

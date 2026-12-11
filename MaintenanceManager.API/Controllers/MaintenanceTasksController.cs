@@ -18,16 +18,17 @@ namespace MaintenanceManager.API.Controllers
         }
 
         [HttpGet]
-        public IActionResult GetAllMaintenanceTasks()
+        public async Task<IActionResult> GetAllMaintenanceTasks()
         {
-            var tasks = maintenanceTaskService.GetAllMaintenanceTasks();
+            var tasks = await maintenanceTaskService.GetAllMaintenanceTasksAsync();
+
             return Ok(tasks);
         }
 
         [HttpGet("{id}")]
-        public IActionResult GetMaintenanceTaskById(int id)
+        public async Task<IActionResult> GetMaintenanceTaskById(int id)
         {
-            var task = maintenanceTaskService.GetMaintenanceTaskById(id);
+            var task = await maintenanceTaskService.GetMaintenanceTaskByIdAsync(id);
 
             if (task == null)
             {
@@ -38,7 +39,8 @@ namespace MaintenanceManager.API.Controllers
         }
 
         [HttpPost]
-        public IActionResult CreateMaintenanceTask(CreateMaintenanceTaskDto dto)
+        public async Task<IActionResult> CreateMaintenanceTask(
+            CreateMaintenanceTaskDto dto)
         {
             var task = new MaintenanceTask
             {
@@ -50,7 +52,8 @@ namespace MaintenanceManager.API.Controllers
 
             try
             {
-                var createdTask = maintenanceTaskService.CreateMaintenanceTask(task);
+                var createdTask =
+                    await maintenanceTaskService.CreateMaintenanceTaskAsync(task);
 
                 return CreatedAtAction(
                     nameof(GetMaintenanceTaskById),
@@ -65,10 +68,11 @@ namespace MaintenanceManager.API.Controllers
         }
 
         [HttpPut("{id}")]
-        public IActionResult UpdateMaintenanceTask(
+        public async Task<IActionResult> UpdateMaintenanceTask(
             int id, CreateMaintenanceTaskDto dto)
         {
-            var existingTask = maintenanceTaskService.GetMaintenanceTaskById(id);
+            var existingTask =
+                await maintenanceTaskService.GetMaintenanceTaskByIdAsync(id);
 
             if (existingTask == null)
             {
@@ -83,9 +87,10 @@ namespace MaintenanceManager.API.Controllers
                 IsCompleted = dto.IsCompleted
             };
 
-            bool updated = maintenanceTaskService.UpdateMaintenanceTask(id, task);
+            bool updated =
+                await maintenanceTaskService.UpdateMaintenanceTaskAsync(id, task);
 
-            if (updated == false)
+            if (!updated)
             {
                 return BadRequest("Invalid machine or employee ID.");
             }
@@ -94,11 +99,12 @@ namespace MaintenanceManager.API.Controllers
         }
 
         [HttpDelete("{id}")]
-        public IActionResult DeleteMaintenanceTask(int id)
+        public async Task<IActionResult> DeleteMaintenanceTask(int id)
         {
-            bool deleted = maintenanceTaskService.DeleteMaintenanceTask(id);
+            bool deleted =
+                await maintenanceTaskService.DeleteMaintenanceTaskAsync(id);
 
-            if (deleted == false)
+            if (!deleted)
             {
                 return NotFound();
             }

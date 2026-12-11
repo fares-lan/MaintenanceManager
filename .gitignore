@@ -361,3 +361,8 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Local SQLite database
+maintenance.db
+maintenance.db-wal
+maintenance.db-shm

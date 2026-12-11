@@ -1,44 +1,40 @@
-﻿using MaintenanceManager.API.Entities;
+﻿using MaintenanceManager.API.Data;
+using MaintenanceManager.API.Entities;
 using MaintenanceManager.API.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace MaintenanceManager.API.Services
 {
     public class EmployeeService : IEmployeeService
     {
-        private readonly ICollection<Employee> employees
-            = new List<Employee>();
+        private readonly MaintenanceDbContext context;
 
-        private int nextId = 1;
-
-        public ICollection<Employee> GetAllEmployees()
+        public EmployeeService(MaintenanceDbContext context)
         {
-            return employees.ToList();
+            this.context = context;
         }
 
-        public Employee? GetEmployeeById(int id)
+        public async Task<ICollection<Employee>> GetAllEmployeesAsync()
         {
-            foreach (Employee employee in employees)
-            {
-                if (employee.Id == id)
-                {
-                    return employee;
-                }
-            }
-
-            return null;
+            return await context.Employees.ToListAsync();
         }
 
-        public Employee CreateEmployee(Employee employee)
+        public async Task<Employee?> GetEmployeeByIdAsync(int id)
         {
-            employee.Id = nextId++;
-            employees.Add(employee);
+            return await context.Employees.FindAsync(id);
+        }
+
+        public async Task<Employee> CreateEmployeeAsync(Employee employee)
+        {
+            context.Employees.Add(employee);
+            await context.SaveChangesAsync();
 
             return employee;
         }
 
-        public bool UpdateEmployee(int id, Employee employee)
+        public async Task<bool> UpdateEmployeeAsync(int id, Employee employee)
         {
-            var existingEmployee = GetEmployeeById(id);
+            var existingEmployee = await GetEmployeeByIdAsync(id);
 
             if (existingEmployee == null)
             {
@@ -50,20 +46,24 @@ namespace MaintenanceManager.API.Services
             existingEmployee.Email = employee.Email;
             existingEmployee.Department = employee.Department;
 
+            await context.SaveChangesAsync();
+
             return true;
         }
 
-        public bool DeleteEmployee(int id)
+        public async Task<bool> DeleteEmployeeAsync(int id)
         {
-            var employee = GetEmployeeById(id);
+            var employee = await GetEmployeeByIdAsync(id);
 
             if (employee == null)
             {
                 return false;
             }
 
-            return employees.Remove(employee);
-        }
+            context.Employees.Remove(employee);
+            await context.SaveChangesAsync();
 
+            return true;
+        }
     }
 }

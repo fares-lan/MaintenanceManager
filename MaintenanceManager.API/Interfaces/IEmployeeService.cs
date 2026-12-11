@@ -4,10 +4,10 @@ namespace MaintenanceManager.API.Interfaces
 {
     public interface IEmployeeService
     {
-        ICollection<Employee> GetAllEmployees();
-        Employee? GetEmployeeById(int id);
-        Employee CreateEmployee(Employee employee);
-        bool UpdateEmployee(int id, Employee employee);
-        bool DeleteEmployee(int id);
+        Task<ICollection<Employee>> GetAllEmployeesAsync();
+        Task<Employee?> GetEmployeeByIdAsync(int id);
+        Task<Employee> CreateEmployeeAsync(Employee employee);
+        Task<bool> UpdateEmployeeAsync(int id, Employee employee);
+        Task<bool> DeleteEmployeeAsync(int id);
     }
 }

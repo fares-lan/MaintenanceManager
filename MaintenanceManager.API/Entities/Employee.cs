@@ -1,4 +1,6 @@
-﻿namespace MaintenanceManager.API.Entities
+﻿using System.Text.Json.Serialization;
+
+namespace MaintenanceManager.API.Entities
 {
     public class Employee
     {
@@ -7,9 +9,9 @@
         public string LastName { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
         public string Department { get; set; } = string.Empty;
-        public ICollection<MaintenanceTask> MaintenanceTasks { get; set; } = new List<MaintenanceTask>();
 
-
-
+        [JsonIgnore]
+        public ICollection<MaintenanceTask> MaintenanceTasks { get; set; }
+            = new List<MaintenanceTask>();
     }
 }
